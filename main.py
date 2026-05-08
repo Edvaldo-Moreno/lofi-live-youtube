@@ -2,61 +2,90 @@ import os
 import subprocess
 import random
 import time
-import requests
 
-# Configurações
+# =========================
+# CONFIGURAÇÕES
+# =========================
+
 YOUTUBE_URL = "rtmp://a.rtmp.youtube.com/live2"
 STREAM_KEY = os.getenv("YOUTUBE_STREAM_KEY")
-IMAGE_URL = os.getenv("BACKGROUND_IMAGE_URL", "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1920&auto=format&fit=crop") # Imagem padrão Lo-Fi
 
-# Lista de URLs de música Lo-Fi (Exemplo com músicas royalty-free)
-# Em um cenário real, você pode usar uma API ou um scraper para alimentar esta lista
+IMAGE_URL = "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1280"
+
 MUSIC_SOURCES = [
     "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
     "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
-    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3"
+    "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3"
 ]
 
-def get_random_music():
-    """Retorna uma URL de música aleatória."""
-    # Aqui você poderia integrar com uma API real ou uma lista maior
-    return random.choice(MUSIC_SOURCES)
+# =========================
+# STREAM
+# =========================
 
 def start_stream():
+
     if not STREAM_KEY:
         print("Erro: YOUTUBE_STREAM_KEY não configurada.")
         return
 
-    print("Iniciando stream infinita...")
-    
+    print("Iniciando LoFi Live 24/7...")
+
     while True:
-        music_url = get_random_music()
+
+        music_url = random.choice(MUSIC_SOURCES)
         print(f"Tocando agora: {music_url}")
-        
-        # Comando FFmpeg para fazer o stream de uma imagem estática + áudio da URL
+
         command = [
-            'ffmpeg',
-            '-re', 
-            '-loop', '1',
-            '-i', IMAGE_URL,
-            '-i', music_url,
-            '-c:v', 'libx264',
-            '-preset', 'veryfast',
-            '-tune', 'stillimage',
-            '-pix_fmt', 'yuv420p',
-            '-c:a', 'aac',
-            '-b:a', '128k',
-            '-shortest', 
-            '-f', 'flv',
+            "ffmpeg",
+
+            # imagem contínua
+            "-re",
+            "-loop", "1",
+            "-framerate", "2",
+            "-i", IMAGE_URL,
+
+            # música
+            "-stream_loop", "-1",
+            "-i", music_url,
+
+            # vídeo leve e estável
+            "-c:v", "libx264",
+            "-preset", "ultrafast",
+            "-tune", "stillimage",
+            "-s", "1280x720",
+            "-pix_fmt", "yuv420p",
+
+            # áudio
+            "-c:a", "aac",
+            "-b:a", "128k",
+            "-ar", "44100",
+
+            # estabilidade
+            "-maxrate", "2500k",
+            "-bufsize", "5000k",
+            "-threads", "2",
+
+            # saída live
+            "-f", "flv",
             f"{YOUTUBE_URL}/{STREAM_KEY}"
         ]
-        
+
         try:
-            # Usamos subprocess.run para que ele espere a música acabar antes de pegar a próxima
             subprocess.run(command, check=True)
+
         except subprocess.CalledProcessError as e:
-            print(f"Erro no FFmpeg: {e}. Reiniciando em 5 segundos...")
-            time.sleep(5)
+            print(f"Erro no FFmpeg: {e}")
+            print("Reiniciando em 3 segundos...")
+            time.sleep(3)
+
+        except KeyboardInterrupt:
+            print("Live encerrada manualmente.")
+            break
+
+
+# =========================
+# START
+# =========================
 
 if __name__ == "__main__":
     start_stream()
