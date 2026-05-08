@@ -6,7 +6,7 @@ import requests
 
 # Configurações
 YOUTUBE_URL = "rtmp://a.rtmp.youtube.com/live2"
-STREAM_KEY = os.getenv("qfzv-2bqj-v64h-jd0x-1s7v")
+STREAM_KEY = os.getenv("YOUTUBE_STREAM_KEY")
 IMAGE_URL = os.getenv("BACKGROUND_IMAGE_URL", "https://images.unsplash.com/photo-1516280440614-37939bbacd81?q=80&w=1920&auto=format&fit=crop") # Imagem padrão Lo-Fi
 
 # Lista de URLs de música Lo-Fi (Exemplo com músicas royalty-free)
